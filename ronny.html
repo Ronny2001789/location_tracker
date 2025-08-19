@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Location Tracker Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .text-shadow {
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gradient-bg::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .location-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+        }
+
+        .location-card:hover {
+            transform: translateY(-10px) rotateX(5deg);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.1);
+                opacity: 0.7;
+            }
+        }
+
+        .tracking-dot {
+            position: relative;
+        }
+
+        .tracking-dot::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            background: #10b981;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+
+        @keyframes ping {
+            75%, 100% {
+                transform: translate(-50%, -50%) scale(2);
+                opacity: 0;
+            }
+        }
+
+        .btn-professional {
+            position: relative;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+            font-size: 0.95rem;
+            letter-spacing: 0.025em;
+            padding: 16px 32px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 
+                0 4px 14px 0 rgba(16, 185, 129, 0.25),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            text-transform: uppercase;
+            overflow: hidden;
+        }
+
+        .btn-professional:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 8px 25px 0 rgba(16, 185, 129, 0.35),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        }
+
+        .btn-professional:active {
+            transform: translateY(0);
+            box-shadow: 
+                0 2px 8px 0 rgba(16, 185, 129, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-professional:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: 0 2px 8px 0 rgba(16, 185, 129, 0.15);
+        }
+
+        .btn-stop {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            box-shadow: 
+                0 4px 14px 0 rgba(220, 38, 38, 0.25),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-stop:hover {
+            background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+            box-shadow: 
+                0 8px 25px 0 rgba(220, 38, 38, 0.35),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-professional::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-professional:hover::before {
+            left: 100%;
+        }
+
+        .status-text {
+            font-weight: 500;
+            font-size: 1rem;
+            letter-spacing: 0.025em;
+        }
+
+        .card-title {
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .info-text {
+            font-weight: 500;
+            font-size: 0.95rem;
+            letter-spacing: 0.015em;
+        }
+
+        .accent-text {
+            font-weight: 600;
+            background: linear-gradient(135deg, #10b981, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .weather-icon {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .slide-in {
+            animation: slideIn 0.8s ease-out forwards;
+            opacity: 0;
+            transform: translateX(-50px);
+        }
+
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .map-container {
+            background: linear-gradient(45deg, #1e3a8a, #3b82f6);
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .map-container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(255,255,255,0.05) 0%, transparent 50%);
+        }
+
+        .loading {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .error {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .success {
+            animation: bounce 0.6s ease-out;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 53%, 80%, 100% { transform: translateY(0); }
+            40%, 43% { transform: translateY(-10px); }
+            70% { transform: translateY(-5px); }
+            90% { transform: translateY(-2px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="gradient-bg">
+        <div class="container mx-auto px-6 py-8 relative z-10">
+            
+            <!-- Header -->
+            <div class="text-center mb-12 slide-in">
+                <h1 class="text-6xl font-black text-white mb-4 tracking-tight text-shadow">
+                    <i class="fas fa-map-marker-alt text-emerald-400 mr-3"></i>
+                    LocationTracker<span class="text-emerald-400">Pro</span>
+                </h1>
+                <p class="text-xl text-gray-200 font-medium tracking-wide opacity-90">
+                    Enterprise-grade location tracking with real-time precision
+                </p>
+            </div>
+
+            <!-- Main Controls -->
+            <div class="glass location-card rounded-3xl p-8 max-w-2xl mx-auto mb-8 slide-in">
+                <div class="text-center mb-8">
+                    <div class="tracking-dot w-16 h-16 bg-emerald-500 rounded-full mx-auto mb-4"></div>
+                    <h2 class="text-3xl font-bold text-white mb-3 tracking-tight card-title">Current Location</h2>
+                    <p class="text-gray-300 status-text" id="status">Ready to track your location</p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row justify-center gap-4 mb-8">
+                    <button id="trackBtn" class="btn-professional">
+                        <i class="fas fa-crosshairs mr-3"></i>
+                        Start Tracking
+                    </button>
+                    <button id="stopBtn" class="btn-professional btn-stop" disabled>
+                        <i class="fas fa-stop mr-3"></i>
+                        Stop Tracking
+                    </button>
+                </div>
+
+                <!-- Location Info -->
+                <div id="locationInfo" class="space-y-4 hidden">
+                    <div class="glass rounded-2xl p-6">
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="text-center">
+                                <i class="fas fa-globe text-blue-400 text-2xl mb-3"></i>
+                                <h3 class="text-white font-semibold mb-2 card-title">Coordinates</h3>
+                                <p class="text-gray-300 font-mono text-sm" id="coordinates">Loading...</p>
+                            </div>
+                            <div class="text-center">
+                                <i class="fas fa-clock text-purple-400 text-2xl mb-3"></i>
+                                <h3 class="text-white font-semibold mb-2 card-title">Last Updated</h3>
+                                <p class="text-gray-300 info-text" id="timestamp">Loading...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Location Details Grid -->
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                
+                <!-- Address Card -->
+                <div class="glass location-card rounded-2xl p-6 slide-in">
+                    <div class="text-center">
+                        <i class="fas fa-home text-yellow-400 text-3xl mb-4"></i>
+                        <h3 class="text-xl font-bold text-white mb-3 card-title">Address</h3>
+                        <p class="text-gray-300 info-text" id="address">Not available</p>
+                    </div>
+                </div>
+
+                <!-- Weather Card -->
+                <div class="glass location-card rounded-2xl p-6 slide-in">
+                    <div class="text-center">
+                        <i class="fas fa-cloud-sun weather-icon text-orange-400 text-3xl mb-4"></i>
+                        <h3 class="text-xl font-bold text-white mb-3 card-title">Weather</h3>
+                        <p class="text-gray-300 info-text" id="weather">Not available</p>
+                        <p class="text-sm text-gray-400 font-mono" id="temperature">--°C</p>
+                    </div>
+                </div>
+
+                <!-- Accuracy Card -->
+                <div class="glass location-card rounded-2xl p-6 slide-in">
+                    <div class="text-center">
+                        <i class="fas fa-bullseye text-green-400 text-3xl mb-4"></i>
+                        <h3 class="text-xl font-bold text-white mb-3 card-title">Accuracy</h3>
+                        <p class="text-gray-300 info-text" id="accuracy">Not available</p>
+                        <div class="w-full bg-gray-700 rounded-full h-3 mt-4">
+                            <div id="accuracyBar" class="bg-gradient-to-r from-emerald-500 to-emerald-400 h-3 rounded-full transition-all duration-700" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Map Preview -->
+            <div class="glass location-card rounded-3xl p-8 max-w-4xl mx-auto slide-in">
+                <h3 class="text-3xl font-bold text-white mb-6 text-center card-title">
+                    <i class="fas fa-map text-blue-400 mr-3"></i>
+                    Location <span class="accent-text">Preview</span>
+                </h3>
+                <div id="mapContainer" class="map-container h-64 flex items-center justify-center">
+                    <div class="text-center text-white">
+                        <i class="fas fa-map-marked-alt text-6xl text-blue-400 mb-4 opacity-50"></i>
+                        <p class="text-xl info-text">Interactive map will appear here when location is tracked</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History Section -->
+            <div class="glass location-card rounded-3xl p-8 max-w-4xl mx-auto mt-8 slide-in">
+                <h3 class="text-3xl font-bold text-white mb-6 text-center card-title">
+                    <i class="fas fa-history text-purple-400 mr-3"></i>
+                    Location <span class="accent-text">History</span>
+                </h3>
+                <div id="locationHistory" class="space-y-4">
+                    <p class="text-center text-gray-400 info-text">No location history available</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        class LocationTracker {
+            constructor() {
+                this.watchId = null;
+                this.isTracking = false;
+                this.locationHistory = [];
+                this.trackBtn = document.getElementById('trackBtn');
+                this.stopBtn = document.getElementById('stopBtn');
+                this.status = document.getElementById('status');
+                this.locationInfo = document.getElementById('locationInfo');
+                
+                this.initializeEventListeners();
+                this.loadHistory();
+            }
+
+            initializeEventListeners() {
+                this.trackBtn.addEventListener('click', () => this.startTracking());
+                this.stopBtn.addEventListener('click', () => this.stopTracking());
+            }
+
+            startTracking() {
+                if (!navigator.geolocation) {
+                    this.showError('Geolocation is not supported by this browser.');
+                    return;
+                }
+
+                this.trackBtn.disabled = true;
+                this.trackBtn.innerHTML = '<i class="fas fa-spinner loading mr-3"></i>Initializing...';
+                this.status.textContent = 'Requesting location permission...';
+
+                const options = {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                };
+
+                this.watchId = navigator.geolocation.watchPosition(
+                    (position) => this.onLocationSuccess(position),
+                    (error) => this.onLocationError(error),
+                    options
+                );
+
+                this.isTracking = true;
+                this.stopBtn.disabled = false;
+            }
+
+            stopTracking() {
+                if (this.watchId !== null) {
+                    navigator.geolocation.clearWatch(this.watchId);
+                    this.watchId = null;
+                }
+
+                this.isTracking = false;
+                this.trackBtn.disabled = false;
+                this.stopBtn.disabled = true;
+                this.trackBtn.innerHTML = '<i class="fas fa-crosshairs mr-3"></i>Start Tracking';
+                this.status.textContent = 'Tracking stopped';
+                
+                // Add stop animation
+                this.status.classList.add('error');
+                setTimeout(() => this.status.classList.remove('error'), 500);
+            }
+
+            onLocationSuccess(position) {
+                const { latitude, longitude, accuracy } = position.coords;
+                
+                this.trackBtn.innerHTML = '<i class="fas fa-check-circle mr-3"></i>Tracking Active';
+                this.trackBtn.classList.add('success');
+                setTimeout(() => this.trackBtn.classList.remove('success'), 600);
+                
+                this.status.textContent = 'Location updated successfully';
+                this.status.classList.add('success');
+                setTimeout(() => this.status.classList.remove('success'), 600);
+
+                this.updateLocationDisplay(position);
+                this.addToHistory(position);
+                this.saveHistory();
+            }
+
+            onLocationError(error) {
+                let message = 'Unknown error occurred';
+                
+                switch (error.code) {
+                    case error.PERMISSION_DENIED:
+                        message = 'Location access denied by user';
+                        break;
+                    case error.POSITION_UNAVAILABLE:
+                        message = 'Location information unavailable';
+                        break;
+                    case error.TIMEOUT:
+                        message = 'Location request timed out';
+                        break;
+                }
+
+                this.showError(message);
+                this.resetButtons();
+            }
+
+            showError(message) {
+                this.status.textContent = message;
+                this.status.classList.add('error');
+                setTimeout(() => this.status.classList.remove('error'), 500);
+            }
+
+            resetButtons() {
+                this.trackBtn.disabled = false;
+                this.stopBtn.disabled = true;
+                this.trackBtn.innerHTML = '<i class="fas fa-crosshairs mr-3"></i>Start Tracking';
+                this.isTracking = false;
+            }
+
+            updateLocationDisplay(position) {
+                const { latitude, longitude, accuracy, altitude, speed } = position.coords;
+                
+                // Show location info
+                this.locationInfo.classList.remove('hidden');
+                this.locationInfo.classList.add('success');
+                setTimeout(() => this.locationInfo.classList.remove('success'), 600);
+
+                // Update coordinates
+                document.getElementById('coordinates').textContent = 
+                    `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+
+                // Update timestamp
+                document.getElementById('timestamp').textContent = 
+                    new Date().toLocaleString();
+
+                // Update accuracy
+                const accuracyText = accuracy < 10 ? 'High' : accuracy < 50 ? 'Medium' : 'Low';
+                const accuracyPercent = Math.max(0, 100 - accuracy);
+                
+                document.getElementById('accuracy').textContent = 
+                    `${accuracyText} (±${Math.round(accuracy)}m)`;
+                document.getElementById('accuracyBar').style.width = `${Math.min(accuracyPercent, 100)}%`;
+
+                // Get address (reverse geocoding simulation)
+                this.getAddress(latitude, longitude);
+
+                // Update map
+                this.updateMap(latitude, longitude);
+
+                // Simulate weather data
+                this.getWeatherData(latitude, longitude);
+            }
+
+            getAddress(lat, lon) {
+                // Simulate address lookup
+                const addresses = [
+                    "123 Main Street, City Center",
+                    "456 Oak Avenue, Downtown",
+                    "789 Pine Road, Suburb",
+                    "321 Elm Street, Business District",
+                    "654 Maple Drive, Residential Area"
+                ];
+                
+                setTimeout(() => {
+                    const randomAddress = addresses[Math.floor(Math.random() * addresses.length)];
+                    document.getElementById('address').textContent = randomAddress;
+                    document.getElementById('address').classList.add('success');
+                    setTimeout(() => document.getElementById('address').classList.remove('success'), 600);
+                }, 1000);
+            }
+
+            getWeatherData(lat, lon) {
+                // Simulate weather data
+                const weatherConditions = [
+                    { condition: 'Sunny', temp: Math.round(20 + Math.random() * 15), icon: 'fas fa-sun' },
+                    { condition: 'Cloudy', temp: Math.round(15 + Math.random() * 10), icon: 'fas fa-cloud' },
+                    { condition: 'Rainy', temp: Math.round(10 + Math.random() * 15), icon: 'fas fa-cloud-rain' },
+                    { condition: 'Partly Cloudy', temp: Math.round(18 + Math.random() * 12), icon: 'fas fa-cloud-sun' }
+                ];
+
+                setTimeout(() => {
+                    const weather = weatherConditions[Math.floor(Math.random() * weatherConditions.length)];
+                    document.getElementById('weather').textContent = weather.condition;
+                    document.getElementById('temperature').textContent = `${weather.temp}°C`;
+                    
+                    // Update weather icon
+                    const weatherIcon = document.querySelector('.weather-icon');
+                    weatherIcon.className = `weather-icon ${weather.icon} text-orange-400 text-3xl mb-4`;
+                    
+                    document.getElementById('weather').classList.add('success');
+                    setTimeout(() => document.getElementById('weather').classList.remove('success'), 600);
+                }, 1500);
+            }
+
+            updateMap(lat, lon) {
+                const mapContainer = document.getElementById('mapContainer');
+                
+                // Create a simple map visualization
+                mapContainer.innerHTML = `
+                    <div class="relative w-full h-full bg-gradient-to-br from-blue-600 to-blue-800 rounded-2xl overflow-hidden">
+                        <div class="absolute inset-0 opacity-20">
+                            <div class="w-full h-full" style="
+                                background-image: 
+                                    radial-gradient(circle at 25% 25%, #ffffff22 1px, transparent 1px),
+                                    radial-gradient(circle at 75% 75%, #ffffff22 1px, transparent 1px);
+                                background-size: 50px 50px;
+                            "></div>
+                        </div>
+                        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                            <div class="pulse">
+                                <i class="fas fa-map-marker-alt text-red-500 text-4xl"></i>
+                            </div>
+                        </div>
+                        <div class="absolute bottom-4 left-4 text-white text-sm">
+                            <i class="fas fa-crosshairs mr-1"></i>
+                            ${lat.toFixed(4)}, ${lon.toFixed(4)}
+                        </div>
+                        <div class="absolute top-4 right-4 text-white text-sm">
+                            <i class="fas fa-compass mr-1"></i>
+                            Live Location
+                        </div>
+                    </div>
+                `;
+
+                mapContainer.classList.add('success');
+                setTimeout(() => mapContainer.classList.remove('success'), 600);
+            }
+
+            addToHistory(position) {
+                const { latitude, longitude, accuracy } = position.coords;
+                const historyItem = {
+                    timestamp: new Date().toLocaleString(),
+                    coordinates: `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`,
+                    accuracy: Math.round(accuracy)
+                };
+
+                this.locationHistory.unshift(historyItem);
+                if (this.locationHistory.length > 10) {
+                    this.locationHistory.pop(); // Keep only last 10 entries
+                }
+
+                this.updateHistoryDisplay();
+            }
+
+            updateHistoryDisplay() {
+                const historyContainer = document.getElementById('locationHistory');
+                
+                if (this.locationHistory.length === 0) {
+                    historyContainer.innerHTML = '<p class="text-center text-gray-400">No location history yet</p>';
+                    return;
+                }
+
+                historyContainer.innerHTML = this.locationHistory.map((item, index) => `
+                    <div class="glass rounded-xl p-5 slide-in" style="animation-delay: ${index * 0.1}s">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <p class="text-white font-semibold info-text">
+                                    <i class="fas fa-map-marker-alt text-emerald-400 mr-3"></i>
+                                    <span class="font-mono text-sm">${item.coordinates}</span>
+                                </p>
+                                <p class="text-sm text-gray-400 mt-1">Accuracy: ±${item.accuracy}m</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm text-gray-300 font-medium">${item.timestamp}</p>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            saveHistory() {
+                try {
+                    // In a real app, you'd save to localStorage or a database
+                    // localStorage.setItem('locationHistory', JSON.stringify(this.locationHistory));
+                } catch (error) {
+                    console.log('Could not save location history');
+                }
+            }
+
+            loadHistory() {
+                try {
+                    // In a real app, you'd load from localStorage or a database
+                    // const saved = localStorage.getItem('locationHistory');
+                    // if (saved) {
+                    //     this.locationHistory = JSON.parse(saved);
+                    //     this.updateHistoryDisplay();
+                    // }
+                } catch (error) {
+                    console.log('Could not load location history');
+                }
+            }
+        }
+
+        // Initialize the location tracker when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new LocationTracker();
+            
+            // Add entrance animations with delays
+            const slideElements = document.querySelectorAll('.slide-in');
+            slideElements.forEach((el, index) => {
+                el.style.animationDelay = `${index * 0.2}s`;
+            });
+        });
+    </script>
+</body>
+</html>
